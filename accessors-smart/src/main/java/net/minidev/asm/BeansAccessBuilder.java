@@ -169,7 +169,11 @@ public class BeansAccessBuilder {
       int i = 0;
       for (Accessor acc : accs) {
         ifNotEqJmp(mv, 2, i, labels[i]);
-        internalSetFiled(mv, acc);
+        if (!acc.isWritable()) {
+          mv.visitInsn(RETURN);
+        } else {
+          internalSetFiled(mv, acc);
+        }
         mv.visitLabel(labels[i]);
         mv.visitFrame(F_SAME, 0, null, 0, null);
         i++;
@@ -221,20 +225,26 @@ public class BeansAccessBuilder {
       int i = 0;
       for (Accessor acc : accs) {
         ifNotEqJmp(mv, 2, i, labels[i]);
-        mv.visitVarInsn(ALOAD, 1);
-        mv.visitTypeInsn(CHECKCAST, classNameInternal);
-        Type fieldType = Type.getType(acc.getType());
-        if (acc.isPublic() || acc.getter == null) {
-          mv.visitFieldInsn(GETFIELD, classNameInternal, acc.getName(), fieldType.getDescriptor());
+        if (!acc.isReadable()) {
+          mv.visitInsn(ACONST_NULL);
+          mv.visitInsn(ARETURN);
         } else {
-          if (acc.getter == null)
-            throw new RuntimeException(
-                "no Getter for field " + acc.getName() + " in class " + this.className);
-          String sig = Type.getMethodDescriptor(acc.getter);
-          mv.visitMethodInsn(INVOKEVIRTUAL, classNameInternal, acc.getter.getName(), sig, false);
+          mv.visitVarInsn(ALOAD, 1);
+          mv.visitTypeInsn(CHECKCAST, classNameInternal);
+          Type fieldType = Type.getType(acc.getType());
+          if (acc.isPublic() || acc.getter == null) {
+            mv.visitFieldInsn(
+                GETFIELD, classNameInternal, acc.getName(), fieldType.getDescriptor());
+          } else {
+            if (acc.getter == null)
+              throw new RuntimeException(
+                  "no Getter for field " + acc.getName() + " in class " + this.className);
+            String sig = Type.getMethodDescriptor(acc.getter);
+            mv.visitMethodInsn(INVOKEVIRTUAL, classNameInternal, acc.getter.getName(), sig, false);
+          }
+          ASMUtil.autoBoxing(mv, fieldType);
+          mv.visitInsn(ARETURN);
         }
-        ASMUtil.autoBoxing(mv, fieldType);
-        mv.visitInsn(ARETURN);
 
         mv.visitLabel(labels[i]);
         mv.visitFrame(F_SAME, 0, null, 0, null);
@@ -273,7 +283,11 @@ public class BeansAccessBuilder {
         mv.visitMethodInsn(
             INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false);
         mv.visitJumpInsn(IFEQ, labels[i]);
-        internalSetFiled(mv, acc);
+        if (!acc.isWritable()) {
+          mv.visitInsn(RETURN);
+        } else {
+          internalSetFiled(mv, acc);
+        }
         mv.visitLabel(labels[i]);
         mv.visitFrame(F_SAME, 0, null, 0, null);
         i++;
@@ -307,17 +321,23 @@ public class BeansAccessBuilder {
         mv.visitMethodInsn(
             INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false);
         mv.visitJumpInsn(IFEQ, labels[i]);
-        mv.visitVarInsn(ALOAD, 1); // object
-        mv.visitTypeInsn(CHECKCAST, classNameInternal);
-        Type fieldType = Type.getType(acc.getType());
-        if (acc.isPublic() || acc.getter == null) {
-          mv.visitFieldInsn(GETFIELD, classNameInternal, acc.getName(), fieldType.getDescriptor());
+        if (!acc.isReadable()) {
+          mv.visitInsn(ACONST_NULL);
+          mv.visitInsn(ARETURN);
         } else {
-          String sig = Type.getMethodDescriptor(acc.getter);
-          mv.visitMethodInsn(INVOKEVIRTUAL, classNameInternal, acc.getter.getName(), sig, false);
+          mv.visitVarInsn(ALOAD, 1); // object
+          mv.visitTypeInsn(CHECKCAST, classNameInternal);
+          Type fieldType = Type.getType(acc.getType());
+          if (acc.isPublic() || acc.getter == null) {
+            mv.visitFieldInsn(
+                GETFIELD, classNameInternal, acc.getName(), fieldType.getDescriptor());
+          } else {
+            String sig = Type.getMethodDescriptor(acc.getter);
+            mv.visitMethodInsn(INVOKEVIRTUAL, classNameInternal, acc.getter.getName(), sig, false);
+          }
+          ASMUtil.autoBoxing(mv, fieldType);
+          mv.visitInsn(ARETURN);
         }
-        ASMUtil.autoBoxing(mv, fieldType);
-        mv.visitInsn(ARETURN);
         mv.visitLabel(labels[i]);
         mv.visitFrame(F_SAME, 0, null, 0, null);
         i++;

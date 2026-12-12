@@ -172,6 +172,8 @@ public class Accessor {
 
     if (this.field == null && getter == null && setter == null) return;
 
+    if (this.field != null && !filter.canUse(field)) this.field = null;
+
     if (getter != null && !filter.canUse(field, getter)) getter = null;
 
     if (setter != null && !filter.canUse(field, setter)) setter = null;

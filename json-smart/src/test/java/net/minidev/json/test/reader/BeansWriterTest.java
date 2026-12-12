@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.StringWriter;
 import net.minidev.json.JSONStyle;
+import net.minidev.json.annotate.JsonIgnore;
 import net.minidev.json.reader.BeansWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,17 @@ public class BeansWriterTest {
     private transient String transientField = "transient";
   }
 
+  public static class BeanWithIgnoredFields {
+    public String normalField = "normal";
+    @JsonIgnore public String ignoredField = "ignored";
+    private String ignoredByGetter = "hidden";
+
+    @JsonIgnore
+    public String getIgnoredByGetter() {
+      return ignoredByGetter;
+    }
+  }
+
   public static class BeanWithNullValues {
     public String name;
     public String nullField;
@@ -122,6 +134,19 @@ public class BeansWriterTest {
     assertTrue(!result.contains("CONSTANT"));
     assertTrue(!result.contains("staticField"));
     assertTrue(!result.contains("transientField"));
+  }
+
+  @Test
+  public void testWriteBeanWithIgnoredFields() throws IOException {
+    BeanWithIgnoredFields bean = new BeanWithIgnoredFields();
+    StringWriter writer = new StringWriter();
+
+    beansWriter.writeJSONString(bean, writer, JSONStyle.NO_COMPRESS);
+
+    String result = writer.toString();
+    assertTrue(result.contains("\"normalField\":\"normal\""));
+    assertTrue(!result.contains("ignoredField"));
+    assertTrue(!result.contains("ignoredByGetter"));
   }
 
   @Test
