@@ -21,6 +21,7 @@ public class BeansWriter implements JsonWriterI<Object> {
           if ((m & (Modifier.STATIC | Modifier.TRANSIENT | Modifier.FINAL)) > 0) continue;
           Object v = null;
           if ((m & Modifier.PUBLIC) > 0) {
+            if (!JSONUtil.JSON_SMART_FIELD_FILTER.canUse(field)) continue;
             v = field.get(value);
           } else {
             String g = JSONUtil.getGetterName(field.getName());
@@ -38,6 +39,7 @@ public class BeansWriter implements JsonWriterI<Object> {
               }
             }
             if (mtd == null) continue;
+            if (!JSONUtil.JSON_SMART_FIELD_FILTER.canUse(field, mtd)) continue;
             v = mtd.invoke(value);
           }
           if (v == null && compression.ignoreNull()) continue;

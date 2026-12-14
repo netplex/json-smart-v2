@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 /** allow to control read/write access to field */
 public interface FieldFilter {
   /**
-   * NOT Implemented YET
+   * Can the field be used through direct field access
    *
    * @param field the field
    * @return boolean

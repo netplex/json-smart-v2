@@ -98,4 +98,18 @@ public class AccessorTest {
     assertFalse(accessor.isWritable());
     assertFalse(accessor.isReadable());
   }
+
+  @Test
+  public void testPublicField() throws NoSuchFieldException, SecurityException {
+
+    Field publicField = AccessorTestPojo.class.getDeclaredField("publicField");
+    Accessor accessor = new Accessor(AccessorTestPojo.class, publicField, new AcceptAllFilter());
+
+    assertTrue(accessor.isWritable());
+    assertTrue(accessor.isReadable());
+
+    accessor = new Accessor(AccessorTestPojo.class, publicField, new AcceptNoneFilter());
+    assertFalse(accessor.isWritable());
+    assertFalse(accessor.isReadable());
+  }
 }

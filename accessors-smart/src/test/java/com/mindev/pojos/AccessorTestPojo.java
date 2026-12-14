@@ -12,6 +12,9 @@ public class AccessorTestPojo {
   // Field with both getter and setter methods
   private int readAndWriteableField;
 
+  // Public field reached by direct field access, no getter nor setter
+  public int publicField;
+
   public void setWriteOnlyField(int writeOnlyField) {
     this.writeOnlyField = writeOnlyField;
   }
