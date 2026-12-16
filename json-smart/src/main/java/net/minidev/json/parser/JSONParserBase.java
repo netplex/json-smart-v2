@@ -108,6 +108,7 @@ abstract class JSONParserBase {
   protected final boolean limitJsonDepth;
   protected final boolean unrestrictedNumberLength;
   protected final boolean acceptIncomplete;
+  protected final boolean acceptUnknownEscape;
 
   public JSONParserBase(int permissiveMode) {
     this.acceptNaN = (permissiveMode & JSONParser.ACCEPT_NAN) > 0;
@@ -127,6 +128,7 @@ abstract class JSONParserBase {
     this.limitJsonDepth = (permissiveMode & JSONParser.LIMIT_JSON_DEPTH) > 0;
     this.unrestrictedNumberLength = (permissiveMode & JSONParser.UNRESTRICTED_NUMBER_LENGTH) > 0;
     this.acceptIncomplete = (permissiveMode & JSONParser.ACCEPT_INCOMPLETE) > 0;
+    this.acceptUnknownEscape = (permissiveMode & JSONParser.ACCEPT_UNKNOWN_ESCAPE) > 0;
   }
 
   public void checkControleChar() throws ParseException {
@@ -732,6 +734,7 @@ abstract class JSONParserBase {
               sb.append('/');
               break;
             case '\'':
+              if (!acceptUnknownEscape) throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, c);
               sb.append('\'');
               break;
             case '"':
@@ -741,9 +744,13 @@ abstract class JSONParserBase {
               sb.append(readUnicode(4));
               break;
             case 'x':
+              if (!acceptUnknownEscape) throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, c);
               sb.append(readUnicode(2));
               break;
             default:
+              // Truncated input: the enclosing switch reports it on the next turn.
+              if (c == EOI && isEndOfInput()) break;
+              if (!acceptUnknownEscape) throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, c);
               break;
           }
           break;
