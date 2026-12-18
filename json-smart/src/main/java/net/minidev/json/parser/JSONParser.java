@@ -130,6 +130,20 @@ public class JSONParser {
   public static final int UNRESTRICTED_NUMBER_LENGTH = 16384;
 
   /**
+   * If set, accept the escape sequences that RFC 8259 does not define.
+   *
+   * <p>RFC 8259 section 7 defines nine escapes: {@code \" \\ \/ \b \f \n \r \t} and the four digit
+   * unicode escape. json-smart also reads {@code \'} and a two digit {@code \x} escape, and drops
+   * the backslash together with the character that follows it for anything else, so {@code
+   * "ad\qmin"} decodes to {@code admin}. Without this option those sequences are rejected, which
+   * keeps a strict mode from accepting a document that another RFC 8259 parser refuses, and from
+   * decoding a string to text that is not in the document.
+   *
+   * @since 2.6.1
+   */
+  public static final int ACCEPT_UNKNOWN_ESCAPE = 32768;
+
+  /**
    * smart mode, fastest parsing mode. accept lots of non standard JSON syntax ACCEPT_INCOMPLETE
    * feature is not enabled. in this mode, for backward compatibility
    *
@@ -168,7 +182,8 @@ public class JSONParser {
           | ACCEPT_TAILLING_SPACE
           | REJECT_127_CHAR
           | BIG_DIGIT_UNRESTRICTED
-          | LIMIT_JSON_DEPTH;
+          | LIMIT_JSON_DEPTH
+          | ACCEPT_UNKNOWN_ESCAPE;
 
   /**
    * Strictest parsing mode
