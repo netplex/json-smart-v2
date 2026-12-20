@@ -29,6 +29,12 @@ import net.minidev.json.writer.JsonReaderI;
 class JSONParserByteArray extends JSONParserMemory {
   private byte[] in;
 
+  /**
+   * Low surrogate of a supplementary code point whose bytes have already been consumed, or 0. The
+   * next read returns it without moving {@link #pos}.
+   */
+  private char pendingLowSurrogate;
+
   public JSONParserByteArray(int permissiveMode) {
     super(permissiveMode);
   }
@@ -55,6 +61,7 @@ class JSONParserByteArray extends JSONParserMemory {
     this.base = mapper.base;
     this.in = in;
     this.len = in.length;
+    this.pendingLowSurrogate = 0;
     return parse(mapper);
   }
 
@@ -65,10 +72,10 @@ class JSONParserByteArray extends JSONParserMemory {
   protected void extractStringTrim(int start, int stop) {
     byte[] val = this.in; /* avoid getfield opcode */
 
-    while ((start < stop) && (val[start] <= ' ')) {
+    while ((start < stop) && ((val[start] & 0xFF) <= ' ')) {
       start++;
     }
-    while ((start < stop) && (val[stop - 1] <= ' ')) {
+    while ((start < stop) && ((val[stop - 1] & 0xFF) <= ' ')) {
       stop--;
     }
     xs = new String(in, start, stop - start, StandardCharsets.UTF_8);
@@ -80,22 +87,96 @@ class JSONParserByteArray extends JSONParserMemory {
   }
 
   protected void read() {
-    if (++pos >= len) this.c = EOI;
-    else this.c = (char) in[pos];
+    if (pendingLowSurrogate != 0) {
+      this.c = pendingLowSurrogate;
+      this.pendingLowSurrogate = 0;
+      return;
+    }
+    int p = this.pos + width(this.pos);
+    this.pos = p;
+    if (p >= len) this.c = EOI;
+    else {
+      int b = in[p] & 0xFF;
+      this.c = b < 0x80 ? (char) b : decode(p);
+    }
   }
 
   /** Same as read() in memory parsing */
   protected void readS() {
-    if (++pos >= len) this.c = EOI;
-    else this.c = (char) in[pos];
+    read();
   }
 
   /** read data can not be EOI */
   protected void readNoEnd() throws ParseException {
-    if (++pos >= len) {
+    if (pendingLowSurrogate != 0) {
+      this.c = pendingLowSurrogate;
+      this.pendingLowSurrogate = 0;
+      return;
+    }
+    int p = this.pos + width(this.pos);
+    this.pos = p;
+    if (p >= len) {
       this.c = EOI;
       if (super.acceptIncomplete) return;
       throw new ParseException(pos - 1, ERROR_UNEXPECTED_EOF, "EOF");
-    } else this.c = (char) in[pos];
+    }
+    int b = in[p] & 0xFF;
+    this.c = b < 0x80 ? (char) b : decode(p);
+  }
+
+  /**
+   * Number of bytes taken by the character stored at {@code p}. The width is read back from the
+   * input instead of being remembered so that {@link #pos} stays the index of the first byte of the
+   * current character, which is what the callers slicing the input themselves assume.
+   */
+  private int width(int p) {
+    if (p < 0 || p >= len || (in[p] & 0x80) == 0) return 1;
+    int cp = codePointAt(p);
+    if (cp < 0) return -cp;
+    return cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+
+  /** Character stored at {@code p}, which is not ASCII, U+FFFD when the sequence is ill formed. */
+  private char decode(int p) {
+    int cp = codePointAt(p);
+    if (cp < 0) return '\uFFFD';
+    if (cp < Character.MIN_SUPPLEMENTARY_CODE_POINT) return (char) cp;
+    pendingLowSurrogate = Character.lowSurrogate(cp);
+    return Character.highSurrogate(cp);
+  }
+
+  /**
+   * Code point of the UTF-8 sequence starting at {@code p}, or minus the length of the ill formed
+   * sequence found there. Those lengths are the ones the UTF-8 charset reports, so a malformed
+   * document yields the same replacement characters here as in {@link #extractString}.
+   */
+  private int codePointAt(int p) {
+    int b1 = in[p] & 0xFF;
+    // continuation byte, overlong two byte form, or above the U+10FFFF range
+    if (b1 < 0xC2 || b1 > 0xF4) return -1;
+    int avail = len - p;
+    if (avail < 2 || isNotContinuation(in[p + 1])) return -1;
+    int b2 = in[p + 1] & 0xFF;
+    if (b1 < 0xE0) return ((b1 & 0x1F) << 6) | (b2 & 0x3F);
+    if (b1 < 0xF0) {
+      if (b1 == 0xE0 && b2 < 0xA0) return -1; // overlong three byte form
+      if (avail < 3 || isNotContinuation(in[p + 2])) return -2;
+      int cp = ((b1 & 0x0F) << 12) | ((b2 & 0x3F) << 6) | (in[p + 2] & 0x3F);
+      // a surrogate half is not a character, UTF-8 may not carry one
+      if (cp >= Character.MIN_SURROGATE && cp <= Character.MAX_SURROGATE) return -3;
+      return cp;
+    }
+    // overlong four byte form, or above the U+10FFFF range
+    if ((b1 == 0xF0 && b2 < 0x90) || (b1 == 0xF4 && b2 > 0x8F)) return -1;
+    if (avail < 3 || isNotContinuation(in[p + 2])) return -2;
+    if (avail < 4 || isNotContinuation(in[p + 3])) return -3;
+    return ((b1 & 0x07) << 18)
+        | ((b2 & 0x3F) << 12)
+        | ((in[p + 2] & 0x3F) << 6)
+        | (in[p + 3] & 0x3F);
+  }
+
+  private static boolean isNotContinuation(byte b) {
+    return (b & 0xC0) != 0x80;
   }
 }
