@@ -54,4 +54,11 @@ public class TestExcessiveComma {
     MustThrows.testStrictInvalidJson(s, ParseException.ERROR_UNEXPECTED_CHAR);
     JSONValue.parseWithException(s);
   }
+
+  @Test
+  public void testExcessiveComma4O() throws Exception {
+    String s = "{,\"a\":1}";
+    MustThrows.testStrictInvalidJson(s, ParseException.ERROR_UNEXPECTED_CHAR);
+    JSONValue.parseWithException(s);
+  }
 }

@@ -341,6 +341,7 @@ abstract class JSONParserBase {
     Object current = mapper.createArray();
     read();
     boolean needData = false;
+    boolean needComma = false;
     // special case needData is false and can close is true
     if (c == ',' && !acceptUselessComma)
       throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, (char) c);
@@ -367,6 +368,7 @@ abstract class JSONParserBase {
             throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, (char) c);
           read();
           needData = true;
+          needComma = false;
           continue;
         case EOI:
           if (acceptIncomplete) {
@@ -375,8 +377,11 @@ abstract class JSONParserBase {
           }
           throw new ParseException(pos - 1, ERROR_UNEXPECTED_EOF, "EOF");
         default:
+          if (needComma && !acceptUselessComma)
+            throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, (char) c);
           mapper.addValue(current, readMain(mapper, stopArray));
           needData = false;
+          needComma = true;
           continue;
       }
     }
@@ -596,6 +601,7 @@ abstract class JSONParserBase {
     Object current = mapper.createObject();
     boolean needData = false;
     boolean acceptData = true;
+    boolean firstEntry = true;
     for (; ; ) {
       read();
       switch (c) {
@@ -617,7 +623,7 @@ abstract class JSONParserBase {
           //
           return mapper.convert(current);
         case ',':
-          if (needData && !acceptUselessComma)
+          if ((needData || firstEntry) && !acceptUselessComma)
             throw new ParseException(pos, ERROR_UNEXPECTED_CHAR, (char) c);
           acceptData = needData = true;
           continue;
@@ -632,6 +638,7 @@ abstract class JSONParserBase {
             if (!acceptNonQuote) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, xs);
           }
           String key = xs;
+          firstEntry = false;
           if (!acceptData) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, key);
 
           // Skip spaces
