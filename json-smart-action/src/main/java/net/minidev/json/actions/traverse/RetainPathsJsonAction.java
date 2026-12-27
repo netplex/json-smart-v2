@@ -104,12 +104,22 @@ public class RetainPathsJsonAction implements JSONTraverseAction {
   }
 
   /**
-   * @param path TODO
-   * @return TODO
+   * Whether the entry at the given path is at the end of, or on the way down to, one of the paths
+   * to retain. A path part matches a whole key only, so {@code k1} is not a prefix of {@code
+   * k11.k2}.
+   *
+   * @param path full path to the traversed entry
+   * @return true if the entry is on a path to retain
    */
   protected boolean foundAsPrefix(String path) {
     for (String p : pathsToRetain) {
-      if (p == path || (p != null && path != null && p.startsWith(path))) {
+      if (p == path) {
+        return true;
+      }
+      if (p == null || path == null) {
+        continue;
+      }
+      if (p.equals(path) || p.startsWith(path + delim.str())) {
         return true;
       }
     }

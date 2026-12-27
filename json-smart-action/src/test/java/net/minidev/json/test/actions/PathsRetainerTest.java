@@ -79,6 +79,14 @@ public class PathsRetainerTest {
             "{\"k0\":{\"k1\":\"v1\",\"k2\":{\"k3.k4\":\"dot\"}}}", "k0.k2", "{\"k0\":{\"k2\":{}}}"),
         Arguments.of("{\"k0\":{\"k1\":\"v1\",\"k2\":{\"k3.k4\":\"dot\"}}}", "k0", "{\"k0\":{}}"),
 
+        // a path part matches a whole key, so a sibling key which is only a string
+        // prefix of a path to retain is not retained
+        Arguments.of(
+            "{\"k0\":\"v0\",\"k01\":{\"k1\":\"v1\"}}", "k01.k1", "{\"k01\":{\"k1\":\"v1\"}}"),
+        Arguments.of(
+            "{\"k0\":{\"k1\":\"v1\",\"k11\":{\"k2\":\"v2\"}}}",
+            "k0.k11.k2",
+            "{\"k0\":{\"k11\":{\"k2\":\"v2\"}}}"),
         // ignore non-existent keys but keep good keys
         Arguments.of("{\"k0\":\"v0\",\"k1\":\"v1\"}", new String[] {"k0", "k2"}, "{\"k0\":\"v0\"}"),
         Arguments.of(
