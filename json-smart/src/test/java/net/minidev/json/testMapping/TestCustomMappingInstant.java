@@ -7,6 +7,8 @@ import java.time.Instant;
 import net.minidev.json.JSONStyle;
 import net.minidev.json.JSONValue;
 import net.minidev.json.parser.ParseException;
+import net.minidev.json.reader.JsonWriter;
+import net.minidev.json.reader.JsonWriterI;
 import net.minidev.json.writer.JsonReaderI;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +28,25 @@ public class TestCustomMappingInstant {
     JSONValue.toJSONString(true, JSONStyle.MAX_COMPRESS);
   }
 
+  @Test
   public void test_instant() {
+    // Resolve the effective writer as JSONValue.writeJSONString would on a cache miss.
+    JsonWriterI<?> previousWriter = JSONValue.defaultWriter.getWrite(Instant.class);
+    if (previousWriter == null) {
+      previousWriter = JSONValue.defaultWriter.getWriterByInterface(Instant.class);
+    }
+    if (previousWriter == null) previousWriter = JsonWriter.beansWriterASM;
+    JsonReaderI<RegularClass> previousReader =
+        JSONValue.defaultReader.getMapper(RegularClass.class);
+    try {
+      checkInstantMapping();
+    } finally {
+      JSONValue.registerWriter(Instant.class, previousWriter);
+      JSONValue.registerReader(RegularClass.class, previousReader);
+    }
+  }
+
+  private void checkInstantMapping() {
     JSONValue.registerWriter(
         java.time.Instant.class,
         new net.minidev.json.reader.JsonWriterI<java.time.Instant>() {
@@ -55,12 +75,13 @@ public class TestCustomMappingInstant {
             return new RegularClass();
           }
         });
-    Instant instant = Instant.now();
+    Instant instant = Instant.parse("2024-12-03T21:38:43.227660582Z");
     RegularClass regularClass = new RegularClass();
     regularClass.setInstant(instant);
     String data = JSONValue.toJSONString(regularClass);
     RegularClass result = JSONValue.parse(data, RegularClass.class);
-    assertEquals(result.getInstant(), instant);
+    assertEquals("{\"instant\":" + instant.toEpochMilli() + "}", data);
+    assertEquals(Instant.parse("2024-12-03T21:38:43.227Z"), result.getInstant());
   }
 
   public static class RegularClass {
