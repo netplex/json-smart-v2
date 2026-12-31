@@ -162,6 +162,7 @@ abstract class JSONParserBase {
   }
 
   protected Number extractFloat() throws ParseException {
+    checkNumberGrammar(xs);
     if (!acceptLeadinZero) checkLeadinZero();
 
     try {
@@ -268,6 +269,7 @@ abstract class JSONParserBase {
   }
 
   protected Number parseNumber(String s) throws ParseException {
+    checkNumberGrammar(s);
     // position
     int p = 0;
     // length
@@ -326,6 +328,41 @@ abstract class JSONParserBase {
     r = -r;
     if (this.useIntegerStorage && r <= Integer.MAX_VALUE) return (int) r;
     return r;
+  }
+
+  /**
+   * Validate the JSON number grammar (RFC 8259: {@code
+   * -?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?}) when unquoted strings are not accepted.
+   *
+   * <p>Without this, a lone {@code "-"} reached parseNumber and came back as 0 (the digit loop
+   * simply never ran), and {@code "1."} / {@code "-.5"} were accepted in strict modes because
+   * Float/Double parsing allows forms JSON does not. Permissive modes that accept non-quoted
+   * strings keep their current lenient behaviour.
+   */
+  private void checkNumberGrammar(String s) throws ParseException {
+    if (acceptNonQuote) return;
+    int n = s.length();
+    int i = 0;
+    if (i < n && s.charAt(i) == '-') i++;
+    int intStart = i;
+    while (i < n && s.charAt(i) >= '0' && s.charAt(i) <= '9') i++;
+    if (i == intStart) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, s);
+    if (!acceptLeadinZero && i - intStart > 1 && s.charAt(intStart) == '0')
+      throw new ParseException(pos, ERROR_UNEXPECTED_LEADING_0, s);
+    if (i < n && s.charAt(i) == '.') {
+      i++;
+      int fracStart = i;
+      while (i < n && s.charAt(i) >= '0' && s.charAt(i) <= '9') i++;
+      if (i == fracStart) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, s);
+    }
+    if (i < n && (s.charAt(i) == 'e' || s.charAt(i) == 'E')) {
+      i++;
+      if (i < n && (s.charAt(i) == '+' || s.charAt(i) == '-')) i++;
+      int expStart = i;
+      while (i < n && s.charAt(i) >= '0' && s.charAt(i) <= '9') i++;
+      if (i == expStart) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, s);
+    }
+    if (i != n) throw new ParseException(pos, ERROR_UNEXPECTED_TOKEN, s);
   }
 
   protected abstract void read() throws IOException;
