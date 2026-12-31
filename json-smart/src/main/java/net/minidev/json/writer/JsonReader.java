@@ -40,8 +40,8 @@ public class JsonReader {
     cache.put(int[].class, ArraysMapper.MAPPER_PRIM_INT);
     cache.put(Integer[].class, ArraysMapper.MAPPER_INT);
 
-    cache.put(short[].class, ArraysMapper.MAPPER_PRIM_INT);
-    cache.put(Short[].class, ArraysMapper.MAPPER_INT);
+    cache.put(short[].class, ArraysMapper.MAPPER_PRIM_SHORT);
+    cache.put(Short[].class, ArraysMapper.MAPPER_SHORT);
 
     cache.put(long[].class, ArraysMapper.MAPPER_PRIM_LONG);
     cache.put(Long[].class, ArraysMapper.MAPPER_LONG);

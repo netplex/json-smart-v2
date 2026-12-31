@@ -92,7 +92,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Integer[] r = new Integer[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Integer) r[p] = (Integer) e;
             else r[p] = ((Number) e).intValue();
             p++;
@@ -119,7 +122,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Short[] r = new Short[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Short) r[p] = (Short) e;
             else r[p] = ((Number) e).shortValue();
             p++;
@@ -146,7 +152,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Byte[] r = new Byte[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Byte) r[p] = (Byte) e;
             else r[p] = ((Number) e).byteValue();
             p++;
@@ -173,7 +182,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Character[] r = new Character[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             r[p] = e.toString().charAt(0);
             p++;
           }
@@ -187,7 +199,7 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
         public long[] convert(Object current) {
           int p = 0;
           long[] r = new long[((List<?>) current).size()];
-          for (Object e : ((List<?>) current)) r[p++] = ((Number) e).intValue();
+          for (Object e : ((List<?>) current)) r[p++] = ((Number) e).longValue();
           return r;
         }
       };
@@ -199,9 +211,11 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Long[] r = new Long[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
-            if (e instanceof Float) r[p] = ((Long) e);
-            else r[p] = ((Number) e).longValue();
+            if (e == null) {
+              p++;
+              continue;
+            }
+            r[p] = ((Number) e).longValue();
             p++;
           }
           return r;
@@ -226,7 +240,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Float[] r = new Float[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Float) r[p] = ((Float) e);
             else r[p] = ((Number) e).floatValue();
             p++;
@@ -253,7 +270,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Double[] r = new Double[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Double) r[p] = ((Double) e);
             else r[p] = ((Number) e).doubleValue();
             p++;
@@ -280,7 +300,10 @@ public class ArraysMapper<T> extends JsonReaderI<T> {
           int p = 0;
           Boolean[] r = new Boolean[((List<?>) current).size()];
           for (Object e : ((List<?>) current)) {
-            if (e == null) continue;
+            if (e == null) {
+              p++;
+              continue;
+            }
             if (e instanceof Boolean) r[p] = ((Boolean) e).booleanValue();
             else if (e instanceof Number) r[p] = ((Number) e).intValue() != 0;
             else throw new RuntimeException("can not convert " + e + " toBoolean");
