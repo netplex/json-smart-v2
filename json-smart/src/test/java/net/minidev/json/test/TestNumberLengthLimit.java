@@ -181,6 +181,60 @@ public class TestNumberLengthLimit {
     assertTrue(e.getMessage().contains("2000"), e.getMessage());
   }
 
+  /**
+   * The decimal branch used to skip the limit entirely when USE_HI_PRECISION_FLOAT was not set:
+   * extractFloat returned Float.parseFloat(xs) before any length check. Every predefined mode
+   * sets that flag, so only a hand built bitmask (the callers the opt-out limit is meant to
+   * protect) hit the bypass.
+   */
+  @Test
+  public void floatLiteralIsRejectedWithoutHiPrecision() {
+    int noHiPrecision = JSONParser.ACCEPT_TAILLING_SPACE | JSONParser.LIMIT_JSON_DEPTH;
+
+    ParseException e =
+        assertThrows(
+            ParseException.class,
+            () -> new JSONParser(noHiPrecision).parse(LONG_DEC),
+            "bitmask without USE_HI_PRECISION_FLOAT accepted a long decimal literal");
+    assertEquals(ParseException.ERROR_UNEXPECTED_NUMBER_LENGTH, e.getErrorType());
+
+    assertThrows(
+        ParseException.class,
+        () -> new JSONParser(noHiPrecision).parse("{\"x\":" + LONG_DEC + "}"),
+        "bitmask without USE_HI_PRECISION_FLOAT accepted a long decimal inside an object");
+    assertThrows(
+        ParseException.class,
+        () -> new JSONParser(noHiPrecision).parse("1e" + repeat('9', 2000)),
+        "bitmask without USE_HI_PRECISION_FLOAT accepted a long exponent literal");
+  }
+
+  /** The float boundary is the same inclusive limit as the integer one, in both float modes. */
+  @Test
+  public void floatLimitBoundaryIsInclusive() throws Exception {
+    String atLimit = "1." + repeat('3', 998);
+    String overLimit = "1." + repeat('3', 999);
+    assertEquals(1000, atLimit.length());
+    assertEquals(1001, overLimit.length());
+
+    int noHiPrecision = JSONParser.ACCEPT_TAILLING_SPACE | JSONParser.LIMIT_JSON_DEPTH;
+    assertInstanceOf(Float.class, new JSONParser(noHiPrecision).parse(atLimit));
+    assertThrows(ParseException.class, () -> new JSONParser(noHiPrecision).parse(overLimit));
+    assertThrows(
+        ParseException.class, () -> new JSONParser(JSONParser.MODE_RFC4627).parse(overLimit));
+  }
+
+  /** Opting out explicitly still allows long decimal literals, with or without hi precision. */
+  @Test
+  public void floatLimitCanBeOptedOutOfExplicitly() throws Exception {
+    Object asFloat = new JSONParser(JSONParser.UNRESTRICTED_NUMBER_LENGTH).parse(LONG_DEC);
+    assertInstanceOf(Float.class, asFloat);
+
+    int noLimitHiPrecision = JSONParser.MODE_PERMISSIVE | JSONParser.UNRESTRICTED_NUMBER_LENGTH;
+    Object asBigDecimal = new JSONParser(noLimitHiPrecision).parse(LONG_DEC);
+    assertInstanceOf(BigDecimal.class, asBigDecimal);
+    assertEquals(new BigDecimal(LONG_DEC), asBigDecimal);
+  }
+
   private static String repeat(char c, int n) {
     StringBuilder sb = new StringBuilder(n);
     for (int i = 0; i < n; i++) {

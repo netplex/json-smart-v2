@@ -162,6 +162,13 @@ abstract class JSONParserBase {
   }
 
   protected Number extractFloat() throws ParseException {
+    // Check the length before any floating point parsing: without
+    // USE_HI_PRECISION_FLOAT this used to return Float.parseFloat(xs) with no
+    // length check at all, and with it Double.parseDouble ran on the whole
+    // literal before the limit was applied.
+    if (!unrestrictedNumberLength && xs.length() > MAX_NUMBER_LENGTH) {
+      throw new ParseException(pos, ERROR_UNEXPECTED_NUMBER_LENGTH, xs.length());
+    }
     if (!acceptLeadinZero) checkLeadinZero();
 
     try {
@@ -178,9 +185,6 @@ abstract class JSONParserBase {
           if (compareDoublePrecision(doubleStr, xs)) {
             return asDouble;
           }
-        }
-        if (!unrestrictedNumberLength && xs.length() > MAX_NUMBER_LENGTH) {
-          throw new ParseException(pos, ERROR_UNEXPECTED_NUMBER_LENGTH, xs.length());
         }
         return new BigDecimal(xs);
       }
