@@ -64,6 +64,14 @@ public class TestDateConvert {
   }
 
   @Test
+  public void testTwoDigitYearPivot() throws Exception {
+    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+    sdf.setTimeZone(MY_TZ);
+    assertEquals("1999-01-01", sdf.format(ConvertDate.convertToDate("1 Jan 99")));
+    assertEquals("2024-01-01", sdf.format(ConvertDate.convertToDate("1 Jan 24")));
+  }
+
+  @Test
   public void testAdvanceTimeStamp() throws Exception {
     String testDate = "2014-08-27T12:53:10+02:00";
     ConvertDate.convertToDate(testDate);
