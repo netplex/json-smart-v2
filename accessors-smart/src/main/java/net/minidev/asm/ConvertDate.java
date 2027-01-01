@@ -218,8 +218,8 @@ public class ConvertDate {
     int year = Integer.parseInt(s1);
     // CET ?
     if (year < 100) {
-      if (year > 30) year += 2000;
-      else year += 1900;
+      if (year > 30) year += 1900;
+      else year += 2000;
     }
     return year;
   }
