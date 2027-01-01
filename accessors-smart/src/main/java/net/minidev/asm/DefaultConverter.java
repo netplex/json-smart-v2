@@ -41,6 +41,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Integer.class) return (Integer) obj;
     if (obj instanceof Number) return Integer.valueOf(((Number) obj).intValue());
+    if (obj instanceof String) return Integer.valueOf((String) obj);
     throw new ConvertException(
         "Primitive: Can not convert " + obj.getClass().getName() + " to Integer");
   }
@@ -72,6 +73,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Short.class) return (Short) obj;
     if (obj instanceof Number) return Short.valueOf(((Number) obj).shortValue());
+    if (obj instanceof String) return Short.valueOf((String) obj);
     throw new ConvertException(
         "Primitive: Can not convert " + obj.getClass().getName() + " to Short");
   }
@@ -103,6 +105,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Long.class) return (Long) obj;
     if (obj instanceof Number) return Long.valueOf(((Number) obj).longValue());
+    if (obj instanceof String) return Long.valueOf((String) obj);
     throw new ConvertException(
         "Primitive: Can not convert value '"
             + obj
@@ -138,6 +141,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Byte.class) return (Byte) obj;
     if (obj instanceof Number) return Byte.valueOf(((Number) obj).byteValue());
+    if (obj instanceof String) return Byte.valueOf((String) obj);
     throw new ConvertException(
         "Primitive: Can not convert " + obj.getClass().getName() + " to Byte");
   }
@@ -169,6 +173,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Float.class) return (Float) obj;
     if (obj instanceof Number) return Float.valueOf(((Number) obj).floatValue());
+    if (obj instanceof String) return Float.valueOf((String) obj);
     throw new ConvertException(
         "Primitive: Can not convert " + obj.getClass().getName() + " to Float");
   }
@@ -185,7 +190,7 @@ public class DefaultConverter {
     if (obj instanceof Number) return ((Number) obj).doubleValue();
     if (obj instanceof String) return Double.parseDouble((String) obj);
     throw new ConvertException(
-        "Primitive: Can not convert " + obj.getClass().getName() + " to float");
+        "Primitive: Can not convert " + obj.getClass().getName() + " to double");
   }
 
   /**
@@ -200,8 +205,9 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Double.class) return (Double) obj;
     if (obj instanceof Number) return Double.valueOf(((Number) obj).doubleValue());
+    if (obj instanceof String) return Double.valueOf((String) obj);
     throw new ConvertException(
-        "Primitive: Can not convert " + obj.getClass().getName() + " to Float");
+        "Primitive: Can not convert " + obj.getClass().getName() + " to Double");
   }
 
   /**
@@ -271,6 +277,7 @@ public class DefaultConverter {
     Class<?> c = obj.getClass();
     if (c == Boolean.class) return (Boolean) obj;
     if (obj instanceof String) return Boolean.parseBoolean((String) obj);
+    if (obj instanceof Number) return Boolean.valueOf(!obj.toString().equals("0"));
     throw new ConvertException(
         "Primitive: Can not convert " + obj.getClass().getName() + " to Boolean");
   }
