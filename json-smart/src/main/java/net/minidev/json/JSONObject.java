@@ -212,6 +212,16 @@ public class JSONObject extends HashMap<String, Object> implements JSONAwareEx, 
         o1.put(key, merge((JSONObject) value1, value2, overwrite));
         continue;
       }
+      if (value1 == null) {
+        // A JSON null already stored under this key: replace it when
+        // overwriting, otherwise report the merge conflict instead of
+        // dereferencing null below.
+        if (overwrite) {
+          o1.put(key, value2);
+          continue;
+        }
+        throw new RuntimeException("JSON merge can not merge null with " + value2.getClass().getName());
+      }
       if (value1.equals(value2)) continue;
       if (value1.getClass().equals(value2.getClass())) {
         if (overwrite) {
