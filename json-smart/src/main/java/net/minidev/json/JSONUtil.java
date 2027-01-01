@@ -54,6 +54,7 @@ public class JSONUtil {
       throw new RuntimeException(
           "Primitive: Can not convert " + obj.getClass().getName() + " to " + dest.getName());
     } else {
+      if (dest == String.class) return obj.toString();
       if (dest.isEnum()) return Enum.valueOf((Class<Enum>) dest, obj.toString());
       if (dest == Integer.class)
         if (obj instanceof Number) return Integer.valueOf(((Number) obj).intValue());
@@ -108,6 +109,7 @@ public class JSONUtil {
       throw new RuntimeException(
           "Primitive: Can not convert " + obj.getClass().getName() + " to " + dest.getName());
     } else {
+      if (dest == String.class) return obj.toString();
       if (dest.isEnum()) return Enum.valueOf((Class<Enum>) dest, obj.toString());
       if (dest == Integer.class)
         if (obj instanceof Number) return Integer.valueOf(((Number) obj).intValue());

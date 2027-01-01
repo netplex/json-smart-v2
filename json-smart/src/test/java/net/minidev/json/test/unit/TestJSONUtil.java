@@ -34,6 +34,14 @@ public class TestJSONUtil {
   }
 
   @Test
+  public void testConvertToString() {
+    assertEquals("5", JSONUtil.convertToX(5, String.class));
+    assertEquals("true", JSONUtil.convertToX(true, String.class));
+    assertEquals("5", JSONUtil.convertToStrict(5, String.class));
+    assertEquals("true", JSONUtil.convertToStrict(true, String.class));
+  }
+
+  @Test
   public void testConvertToStrictX() {
     assertEquals('a', JSONUtil.convertToStrict("a", char.class));
     assertEquals(true, JSONUtil.convertToStrict("true", boolean.class));
