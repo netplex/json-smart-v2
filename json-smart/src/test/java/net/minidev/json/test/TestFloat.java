@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minidev.json.JSONObject;
+import net.minidev.json.JSONValue;
 import net.minidev.json.JSONStyle;
 import net.minidev.json.parser.JSONParser;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,20 @@ public class TestFloat {
       String correct = "{\"v\":\"" + s + "\"}";
       assertEquals(correct, obj.toJSONString(), "Should be re serialized as");
     }
+  }
+
+  @Test
+  public void testNonFiniteValuesSerializeAsNull() {
+    assertEquals("null", JSONValue.toJSONString(Double.NaN));
+    assertEquals("null", JSONValue.toJSONString(Float.NaN));
+    assertEquals(
+        "[null,null,null,1.5]",
+        JSONValue.toJSONString(
+            new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, 1.5}));
+    assertEquals(
+        "[null,null,null,1.5]",
+        JSONValue.toJSONString(
+            new float[] {Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 1.5f}));
   }
 
   /** Error reported in issue 44 */
