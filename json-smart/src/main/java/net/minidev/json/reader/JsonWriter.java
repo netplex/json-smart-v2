@@ -192,7 +192,7 @@ public class JsonWriter {
         new JsonWriterI<Double>() {
           public void writeJSONString(Double value, Appendable out, JSONStyle compression)
               throws IOException {
-            if (value.isInfinite()) out.append("null");
+            if (value.isNaN() || value.isInfinite()) out.append("null");
             else out.append(value.toString());
           }
         },
@@ -213,7 +213,7 @@ public class JsonWriter {
         new JsonWriterI<Float>() {
           public void writeJSONString(Float value, Appendable out, JSONStyle compression)
               throws IOException {
-            if (value.isInfinite()) out.append("null");
+            if (value.isNaN() || value.isInfinite()) out.append("null");
             else out.append(value.toString());
           }
         },
@@ -287,7 +287,8 @@ public class JsonWriter {
             for (float b : value) {
               if (needSep) compression.objectNext(out);
               else needSep = true;
-              out.append(Float.toString(b));
+              out.append(
+                  Float.isNaN(b) || Float.isInfinite(b) ? "null" : Float.toString(b));
             }
             compression.arrayStop(out);
           }
@@ -303,7 +304,8 @@ public class JsonWriter {
             for (double b : value) {
               if (needSep) compression.objectNext(out);
               else needSep = true;
-              out.append(Double.toString(b));
+              out.append(
+                  Double.isNaN(b) || Double.isInfinite(b) ? "null" : Double.toString(b));
             }
             compression.arrayStop(out);
           }
