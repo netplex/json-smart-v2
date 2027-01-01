@@ -252,7 +252,7 @@ public class DefaultConverter {
     if (obj.getClass() == Boolean.class) return ((Boolean) obj).booleanValue();
     if (obj instanceof String) return Boolean.parseBoolean((String) obj);
     if (obj instanceof Number) {
-      if (obj.toString().equals("0")) return false;
+      if (((Number) obj).doubleValue() == 0.0) return false;
       else return true;
     }
     throw new ConvertException(
