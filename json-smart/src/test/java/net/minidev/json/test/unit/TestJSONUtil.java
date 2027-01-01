@@ -65,6 +65,9 @@ public class TestJSONUtil {
 
     assertEquals('a', JSONUtil.convertToX("a", Character.class));
     assertEquals(true, JSONUtil.convertToX("true", Boolean.class));
+    assertEquals(true, JSONUtil.convertToX(0.5, Boolean.class));
+    assertEquals(true, JSONUtil.convertToX(4294967296L, Boolean.class));
+    assertEquals(false, JSONUtil.convertToX(0.0, Boolean.class));
   }
 
   @Test
