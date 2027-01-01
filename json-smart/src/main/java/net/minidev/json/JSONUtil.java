@@ -48,7 +48,7 @@ public class JSONUtil {
         String asString = obj.toString();
         if (asString.length() > 0) return Character.valueOf(asString.charAt(0));
       } else if (dest == boolean.class) {
-        if (obj instanceof Number) return ((Number) obj).intValue() != 0;
+        if (obj instanceof Number) return ((Number) obj).doubleValue() != 0.0;
         if (obj instanceof String) return Boolean.valueOf((String) obj);
       }
       throw new RuntimeException(
@@ -78,7 +78,7 @@ public class JSONUtil {
         if (asString.length() > 0) return Character.valueOf(asString.charAt(0));
       }
       if (dest == Boolean.class) {
-        if (obj instanceof Number) return ((Number) obj).intValue() != 0;
+        if (obj instanceof Number) return ((Number) obj).doubleValue() != 0.0;
         if (obj instanceof String) return Boolean.valueOf((String) obj);
       }
       throw new RuntimeException(
@@ -102,7 +102,7 @@ public class JSONUtil {
         String asString = obj.toString();
         if (asString.length() > 0) return Character.valueOf(asString.charAt(0));
       } else if (dest == boolean.class) {
-        if (obj instanceof Number) return ((Number) obj).intValue() != 0;
+        if (obj instanceof Number) return ((Number) obj).doubleValue() != 0.0;
         if (obj instanceof String) return Boolean.valueOf((String) obj);
       }
       throw new RuntimeException(
@@ -132,7 +132,7 @@ public class JSONUtil {
         if (asString.length() > 0) return Character.valueOf(asString.charAt(0));
       }
       if (dest == Boolean.class) {
-        if (obj instanceof Number) return ((Number) obj).intValue() != 0;
+        if (obj instanceof Number) return ((Number) obj).doubleValue() != 0.0;
         if (obj instanceof String) return Boolean.valueOf((String) obj);
       }
       throw new RuntimeException(
