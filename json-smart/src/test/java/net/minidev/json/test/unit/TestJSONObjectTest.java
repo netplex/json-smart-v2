@@ -123,6 +123,13 @@ public class TestJSONObjectTest {
   }
 
   @Test
+  public void testNullKeyDoesNotThrow() {
+    JSONObject obj = new JSONObject();
+    obj.appendField(null, 1);
+    assertEquals("{null:1}", obj.toJSONString());
+  }
+
+  @Test
   public void testWriteJSONNull() throws IOException {
     StringBuilder sb = new StringBuilder();
     JSONObject.writeJSON(null, sb, JSONStyle.MAX_COMPRESS);

@@ -149,7 +149,8 @@ public class JsonWriter {
             } else {
               compression.objectNext(out);
             }
-            JsonWriter.writeJSONKV(entry.getKey().toString(), v, out, compression);
+            Object key = entry.getKey();
+            JsonWriter.writeJSONKV(key == null ? null : key.toString(), v, out, compression);
             // compression.objectElmStop(out);
           }
           compression.objectStop(out);
