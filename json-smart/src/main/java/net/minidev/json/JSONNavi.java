@@ -412,11 +412,12 @@ public class JSONNavi<T> {
   @SuppressWarnings("unchecked")
   public JSONNavi<T> object() {
     if (failure) return this;
-    if (current == null && readonly) failure("Can not create Object child in readonly", null);
+    if (current == null && readonly)
+      return failure("Can not create Object child in readonly", null);
     if (current != null) {
       if (isObject()) return this;
-      if (isArray()) failure("can not use Object feature on Array.", null);
-      failure("Can not use current position as Object", null);
+      if (isArray()) return failure("can not use Object feature on Array.", null);
+      return failure("Can not use current position as Object", null);
     } else {
       current = mapper.createObject();
     }
@@ -433,11 +434,12 @@ public class JSONNavi<T> {
   @SuppressWarnings("unchecked")
   public JSONNavi<T> array() {
     if (failure) return this;
-    if (current == null && readonly) failure("Can not create Array child in readonly", null);
+    if (current == null && readonly)
+      return failure("Can not create Array child in readonly", null);
     if (current != null) {
       if (isArray()) return this;
-      if (isObject()) failure("can not use Object feature on Array.", null);
-      failure("Can not use current position as Object", null);
+      if (isObject()) return failure("can not use Array feature on Object.", null);
+      return failure("Can not use current position as Array", null);
     } else {
       current = mapper.createArray();
     }

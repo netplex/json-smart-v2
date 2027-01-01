@@ -1,6 +1,7 @@
 package net.minidev.json.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minidev.json.JSONAwareEx;
@@ -59,6 +60,24 @@ public class TestNavi {
     assertEquals(4, nav.at("ar").at(-1).asInt());
     nav.up(2);
     assertEquals("foo", nav.at("name").asString());
+  }
+
+  @Test
+  public void testNaviFailureDoesNotMutateTree() {
+    JSONNavi<JSONAwareEx> nav = new JSONNavi<JSONAwareEx>("{\"a\":[1,2]}", JSONAwareEx.class);
+    nav.at("a").object();
+    assertTrue(nav.hasFailure());
+    assertEquals("{\"a\":[1,2]}", nav.getRoot().toString());
+
+    nav = new JSONNavi<JSONAwareEx>("{\"a\":null}", JSONAwareEx.class);
+    nav.at("a").object();
+    assertTrue(nav.hasFailure());
+    assertEquals("{\"a\":null}", nav.getRoot().toString());
+
+    nav = new JSONNavi<JSONAwareEx>("{\"a\":{\"b\":1}}", JSONAwareEx.class);
+    nav.at("a").array();
+    assertTrue(nav.hasFailure());
+    assertFalse(nav.getRoot().toString().contains("null"));
   }
 
   @Test
