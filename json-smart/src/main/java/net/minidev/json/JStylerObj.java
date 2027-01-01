@@ -121,6 +121,7 @@ class JStylerObj {
           ch = s.charAt(p);
           if (ch == '+' || ch == '-') {
             p++;
+            if (p == len) return false;
             ch = s.charAt(p);
           }
         }

@@ -318,4 +318,15 @@ public class JStylerObjTest {
     assertTrue(JStylerObj.ESCAPE_LT instanceof JStylerObj.StringProtector);
     assertTrue(JStylerObj.ESCAPE4Web instanceof JStylerObj.StringProtector);
   }
+
+  @Test
+  public void testMPAgressiveTrailingExponentSign() {
+    JStylerObj.MustProtect mp = JStylerObj.MP_AGGRESIVE;
+    assertFalse(mp.mustBeProtect("1e+"));
+    assertFalse(mp.mustBeProtect("1E-"));
+    assertFalse(mp.mustBeProtect("12e+"));
+    assertFalse(mp.mustBeProtect("1e"));
+    assertTrue(mp.mustBeProtect("1e5"));
+    assertTrue(mp.mustBeProtect("1e+5"));
+  }
 }
