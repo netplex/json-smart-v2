@@ -91,7 +91,7 @@ public class JSONUtil {
     if (obj == null) return null;
     if (dest.isAssignableFrom(obj.getClass())) return obj;
     if (dest.isPrimitive()) {
-      if (obj instanceof Number) return obj;
+      if (obj instanceof Number) return convertToStrict(obj, dest);
       if (dest == int.class) return Integer.valueOf(obj.toString());
       else if (dest == short.class) return Short.valueOf(obj.toString());
       else if (dest == long.class) return Long.valueOf(obj.toString());

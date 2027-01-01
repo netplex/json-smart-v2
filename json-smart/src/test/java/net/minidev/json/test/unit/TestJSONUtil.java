@@ -68,6 +68,16 @@ public class TestJSONUtil {
   }
 
   @Test
+  public void testConvertToXNumberToPrimitive() {
+    // A Number must be converted to the destination type, not returned as-is.
+    assertEquals(true, JSONUtil.convertToX(5, boolean.class));
+    assertEquals(false, JSONUtil.convertToX(0, boolean.class));
+    assertEquals(1, JSONUtil.convertToX(1.5, int.class));
+    assertEquals(5L, JSONUtil.convertToX(5, long.class));
+    assertEquals('6', JSONUtil.convertToX(65, char.class));
+  }
+
+  @Test
   public void testGetSetterName() {
     assertEquals("setKey", JSONUtil.getSetterName("key"));
   }
